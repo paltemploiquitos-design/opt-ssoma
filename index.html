@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Observación Planeada de Tareas (OPT) - PG-SSOMA-23-F1</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #172554;
+      --primary-light: #eff6ff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --white: #ffffff;
+      --low-bg: #dcfce7;
+      --low-border: #86efac;
+      --low-text: #166534;
+      --med-bg: #fef9c3;
+      --med-border: #fde047;
+      --med-text: #854d0e;
+      --high-bg: #fee2e2;
+      --high-border: #fca5a5;
+      --high-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--white);
+      padding: 24px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border-top: 6px solid var(--primary);
+    }
+
+    header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .logos-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logos-bar img {
+      max-height: 52px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--primary);
+    }
+
+    .badge-code {
+      font-size: 0.82rem;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-weight: 700;
+      border: 1px solid #bfdbfe;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 8px 12px;
+      border-left: 4px solid var(--primary);
+      margin-top: 22px;
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    select,
+    textarea {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--white);
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+    }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .choice-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      cursor: pointer;
+      background: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .choice-pill input[type="radio"] {
+      transform: scale(1.15);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .risk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+
+    .risk-card {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .risk-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .risk-card input[type="radio"] {
+      margin-top: 3px;
+      transform: scale(1.2);
+      cursor: pointer;
+    }
+
+    .risk-card.leve { border-color: var(--low-border); background: var(--low-bg); color: var(--low-text); }
+    .risk-card.medio { border-color: var(--med-border); background: var(--med-bg); color: var(--med-text); }
+    .risk-card.alto { border-color: var(--high-border); background: var(--high-bg); color: var(--high-text); }
+
+    .risk-title {
+      font-weight: 700;
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .risk-desc {
+      font-size: 0.82rem;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .accion-card {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .accion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .btn-remove {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #93c5fd;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .media-box {
+      border: 1px dashed var(--primary);
+      padding: 14px;
+      border-radius: 8px;
+      background: #fafcff;
+      margin-bottom: 14px;
+    }
+
+    .media-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-file {
+      background: #e2e8f0;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    #previewFotoBox {
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    #previewFoto {
+      max-height: 220px;
+      max-width: 100%;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    canvas#firmaCanvas {
+      touch-action: none;
+      background: #ffffff;
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      width: 100%;
+      height: 130px;
+      display: block;
+    }
+
+    .firma-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    button.btn-submit {
+      background-color: var(--primary);
+      color: var(--white);
+      border: none;
+      padding: 11px 22px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.btn-submit:hover {
+      background-color: var(--primary-hover);
+    }
+
+    button.btn-reset {
+      background-color: #e2e8f0;
+      color: var(--text);
+      border: none;
+      padding: 11px 18px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #modalOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-box {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-pdf {
+      display: inline-block;
+      margin-top: 12px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    /* ===== Controles críticos (Bowtie) ===== */
+    .riesgo-chips { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin:6px 0 14px; }
+    .riesgo-chip { display:flex; gap:8px; align-items:flex-start; border:2px solid var(--border); border-radius:8px; padding:10px 12px; cursor:pointer; font-weight:600; font-size:0.9rem; background:#fff; }
+    .riesgo-chip.sel { border-color:var(--primary); background:var(--primary-light); }
+    .riesgo-chip input { margin-top:3px; transform:scale(1.15); }
+    .ccv-card { border:1px solid var(--border); border-radius:10px; margin-bottom:16px; overflow:hidden; }
+    .ccv-head { background:var(--primary); color:#fff; padding:10px 14px; }
+    .ccv-head b { display:block; font-size:1rem; }
+    .ccv-head span { font-size:0.82rem; opacity:0.9; }
+    .ccv-sub { font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.03em; padding:8px 14px; background:#f1f5f9; color:var(--primary); border-top:1px solid var(--border); }
+    .ccv-sub.mit { color:#9a3412; background:#fff7ed; }
+    .barrera { padding:10px 14px; border-top:1px solid #e2e8f0; }
+    .barrera-nombre { font-weight:700; font-size:0.92rem; }
+    .tag-critica { display:inline-block; background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; font-size:0.7rem; font-weight:800; padding:1px 6px; border-radius:4px; margin-left:6px; vertical-align:middle; }
+    .barrera-criterio { font-size:0.8rem; color:var(--muted); margin:2px 0 8px; }
+    .estado-btns { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; max-width:420px; }
+    .estado-btns button { padding:9px 4px; border:1px solid var(--border); border-radius:6px; background:#fff; font-weight:700; font-size:0.85rem; cursor:pointer; color:var(--text); }
+    .estado-btns button.on-cumple { background:#dcfce7; border-color:#22c55e; color:#166534; }
+    .estado-btns button.on-nocumple { background:#fee2e2; border-color:#ef4444; color:#991b1b; }
+    .estado-btns button.on-na { background:#e2e8f0; border-color:#64748b; color:#334155; }
+    .barrera-detalle { margin-top:8px; }
+    .barrera-detalle textarea { margin-bottom:6px; }
+    .barrera-detalle img { max-height:120px; border-radius:6px; border:1px solid var(--border); display:block; margin-top:6px; }
+    .barrera.pendiente { background:#fffbeb; }
+    .alerta-detener { border:2px solid #dc2626; background:#fef2f2; border-radius:10px; padding:14px; margin:6px 0 16px; }
+    .alerta-detener h3 { margin:0 0 6px; color:#991b1b; font-size:1.05rem; }
+    .alerta-detener ul { margin:4px 0 10px 18px; padding:0; font-size:0.88rem; color:#7f1d1d; }
+    .ccv-resumen { font-size:0.85rem; color:var(--muted); margin:-6px 0 14px; }
+    .nota-auto { font-size:0.82rem; color:#9a3412; background:#fff7ed; border:1px solid #fdba74; border-radius:6px; padding:6px 10px; margin-top:8px; }
+    /* ===== Navegación y seguimiento ===== */
+    .tabs { max-width: 920px; margin: 0 auto 12px; display: flex; gap: 8px; }
+    .tabs button { flex: 1; padding: 11px; border: 1px solid var(--border); background: #fff; border-radius: 8px; font-weight: 700; color: var(--primary); cursor: pointer; font-size: 0.95rem; }
+    .tabs button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card { border: 1px solid var(--border); border-left: 5px solid var(--primary); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; background: #fff; }
+    .bd { display: inline-block; color: #fff; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-left: 4px; }
+    .mu { color: var(--muted); font-size: 0.85rem; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+    .btn { background: var(--primary); color: #fff; border: 0; padding: 9px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+    .btn.sec { background: #e2e8f0; color: var(--text); }
+    .btn.sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn:disabled { opacity: .6; }
+    .rowx { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .g { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .g .full { grid-column: 1 / -1; }
+    .g label { display: flex; flex-direction: column; gap: 4px; }
+    .sub { border-top: 1px dashed var(--border); margin-top: 8px; padding-top: 8px; }
+    .pasos { list-style: none; padding-left: 2px; margin: 6px 0 0; }
+  </style>
+</head>
+<body>
+
+<nav class="tabs" id="nav"><button type="button" id="tn" class="on">Registrar OPT</button><button type="button" id="ts">Seguimiento de hallazgos</button></nav>
+
+<div class="container" id="main">
+  <header>
+    <div class="header-left">
+      <div class="logos-bar">
+        <img id="logoPrimero" alt="Logo principal" style="display:none;">
+        <img id="logoAlLado" alt="Logo secundario" style="display:none;">
+      </div>
+      <h1>Observación Planeada de Tarea (OPT)</h1>
+    </div>
+    <span class="badge-code">PG-SSOMA-23-F1 | Rev. 01</span>
+  </header>
+
+  <div id="accesoDni" style="max-width:520px;margin:10px auto 18px;padding:18px;border:1px solid var(--border);border-radius:10px;background:var(--white)">
+      <h2 style="margin-top:0">Acceso del personal PAL</h2>
+      <p style="color:var(--muted);font-size:.9rem;margin:0 0 10px">Ingrese su DNI. Solo el personal registrado en el PAL puede registrar una OPT.</p>
+      <div style="display:flex;gap:8px"><input type="text" id="dniAcceso" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="DNI (8 dígitos)" style="flex:1"><button type="button" class="btn" id="btnDni" onclick="validarAcceso()">Ingresar</button></div>
+      <div id="dniMsg" style="color:#991b1b;font-size:.85rem;margin-top:8px"></div>
+    </div>
+    <div id="usuarioDni" style="display:none;margin:0 0 12px;padding:10px 14px;background:var(--primary-light);border-radius:8px;font-size:.9rem"></div>
+    <form id="optForm" onsubmit="enviarFormulario(event)">
+
+    <h2>1. Datos Generales de la Observación</h2>
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="trabajador">Nombre del Trabajador Observado (Opcional):</label>
+        <input type="text" id="trabajador" placeholder="Opcional">
+      </div>
+      <div class="form-group">
+        <label for="area">AREA DE TRABAJO (que pertenece el trabajador) *</label>
+        <input type="text" id="area" placeholder="Ej. Obras Civiles / Montaje / Subestación" required>
+      </div>
+      <div class="form-group">
+        <label for="fecha">Fecha: *</label>
+        <input type="date" id="fecha" required>
+      </div>
+      <div class="form-group">
+        <label for="cargo">Cargo: *</label>
+        <input type="text" id="cargo" placeholder="Ej. Operario / Técnico / Supervisor" required>
+      </div>
+      <div class="form-group">
+        <label for="tiempoEmpresa">Tiempo en la Empresa: *</label>
+        <input type="text" id="tiempoEmpresa" placeholder="Ej. 1 año 3 meses" required>
+      </div>
+      <div class="form-group">
+        <label for="tiempoCargo">Tiempo en el cargo actual: *</label>
+        <input type="text" id="tiempoCargo" placeholder="Ej. 6 meses" required>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="actividad">Actividad Observada: *</label>
+        <input type="text" id="actividad" placeholder="Describa la actividad observada" required>
+      </div>
+      <div class="form-group">
+        <label for="supervisor">Nombre del supervisor inmediato: *</label>
+        <input type="text" id="supervisor" placeholder="Nombre y apellido" required>
+      </div>
+    </div>
+
+    <h3 style="font-size:0.95rem; color:var(--primary); margin:6px 0 8px;">Responsable del área observada (recibe los hallazgos para su levantamiento)</h3>
+    <div class="grid-3">
+      <div class="form-group">
+        <label for="empresaSel">Empresa del área:</label>
+        <select id="empresaSel" onchange="empresaElegida()"><option value="">Cargando empresas…</option></select>
+      </div>
+      <div class="form-group">
+        <label for="respArea">Responsable del área:</label>
+        <input type="text" id="respArea" placeholder="Nombre y apellido">
+      </div>
+      <div class="form-group">
+        <label for="respAreaMail">Correo del responsable del área:</label>
+        <input type="email" id="respAreaMail" placeholder="responsable@empresa.com">
+      </div>
+    </div>
+    <p class="mu" style="margin:-6px 0 14px;">Obligatorio si alguna barrera no cumple: a ese correo llega el pedido de levantamiento con sus plazos.</p>
+
+    <div class="form-group" style="margin-bottom: 14px;">
+      <label>Tipo de actividad critica: *</label>
+      <div class="choice-row">
+        <label class="choice-pill">
+          <input type="radio" name="tipoActividad" value="No rutinaria"> No rutinaria
+        </label>
+        <label class="choice-pill">
+          <input type="radio" name="tipoActividad" value="Rutinaria" checked> Rutinaria
+        </label>
+        <label class="choice-pill">
+          <input type="radio" name="tipoActividad" value="Nueva"> Nueva
+        </label>
+      </div>
+    </div>
+
+    <h2>2. Verificación de Controles Críticos (Bowtie)</h2>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>¿La tarea observada involucra algún riesgo crítico? *</label>
+      <div class="choice-row" style="max-width:340px;">
+        <label class="choice-pill"><input type="radio" name="tieneCCV" value="Si" onchange="toggleCCV()"> Sí</label>
+        <label class="choice-pill"><input type="radio" name="tieneCCV" value="No" onchange="toggleCCV()"> No</label>
+      </div>
+    </div>
+
+    <div id="bloqueCCV" class="hidden">
+      <label>Seleccione el o los riesgos críticos presentes en la tarea: *</label>
+      <div id="listaRiesgos" class="riesgo-chips"><span style="color:var(--muted); font-size:0.85rem;">Cargando catálogo de riesgos críticos…</span></div>
+      <div id="ccvResumen" class="ccv-resumen"></div>
+      <div id="contenedorCCV"></div>
+
+      <div id="alertaDetener" class="alerta-detener hidden">
+        <h3>⛔ DETENER LA TAREA</h3>
+        <div style="font-size:0.88rem;">Falla(n) barrera(s) crítica(s). La tarea no puede continuar hasta restituir el control:</div>
+        <ul id="listaFallasCriticas"></ul>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="accionInmediata">Acción inmediata tomada: *</label>
+          <textarea id="accionInmediata" rows="2" placeholder="Ej. Se detuvo la excavación, se retiró al personal y se instaló el entibado"></textarea>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="form-group">
+            <label for="estadoRestitucion">Estado del control: *</label>
+            <select id="estadoRestitucion" onchange="actualizarCCV()">
+              <option value="">— Seleccione —</option>
+              <option value="Restituido en sitio">Restituido en sitio (tarea reanudada)</option>
+              <option value="Pendiente - tarea detenida">Pendiente (la tarea sigue detenida)</option>
+            </select>
+          </div>
+          <div class="form-group" id="grupoReinicio">
+            <label for="reinicioPor">Reinicio autorizado por: *</label>
+            <input type="text" id="reinicioPor" placeholder="Nombre de quien verificó y autorizó reanudar">
+          </div>
+        </div>
+        <p class="mu" style="margin:10px 0 0;">La alerta llega al SSOMA de Cosapi y al responsable del área indicado en los datos generales.</p>
+      </div>
+
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>Diálogo: ¿el trabajador identifica las barreras que lo protegen en esta tarea? *</label>
+        <div class="choice-row" style="max-width:340px;">
+          <label class="choice-pill"><input type="radio" name="dialogoCCV" value="Sí"> Sí</label>
+          <label class="choice-pill"><input type="radio" name="dialogoCCV" value="No"> No</label>
+        </div>
+      </div>
+    </div>
+
+    <h2>3. Cumplimiento de Estándares</h2>
+    <div class="form-group">
+      <label>¿Las prácticas y métodos observados cumplen con los actuales procedimientos y estándares de Cosapi? (De ser el caso que marque no, se debe detallar en el ítem 1, 2 y 3) *</label>
+      <div class="choice-row" style="max-width: 340px;">
+        <label class="choice-pill">
+          <input type="radio" name="cumpleEstandares" value="Si" checked onchange="toggleSeccionNo()"> Si
+        </label>
+        <label class="choice-pill">
+          <input type="radio" name="cumpleEstandares" value="No" onchange="toggleSeccionNo()"> No
+        </label>
+      </div>
+    </div>
+
+    <div id="notaAutoNo" class="nota-auto hidden">Se marcó "No" automáticamente porque hay barreras que no cumplen. Detalle la desviación abajo.</div>
+
+    <div id="bloqueDesviacion" class="hidden">
+      <h2>1. OPORTUNIDAD DE MEJORA (sólo si marcas NO en la pregunta anterior)</h2>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label for="oportunidadMejora">Detalle de la oportunidad de mejora / desviación: *</label>
+        <textarea id="oportunidadMejora" rows="3" placeholder="Describa la desviación o mejora encontrada..."></textarea>
+      </div>
+
+      <h2>2. Si esta tarea no se realiza apropiadamente, ¿cuál podría ser la probable consecuencia?</h2>
+      <div class="risk-grid">
+        <label class="risk-card leve">
+          <input type="radio" name="consecuencia" value="Leve">
+          <div>
+            <span class="risk-title">Leve</span>
+            <span class="risk-desc">Sin lesión visible o lesión que requiere primer auxilio</span>
+          </div>
+        </label>
+
+        <label class="risk-card medio">
+          <input type="radio" name="consecuencia" value="Medio">
+          <div>
+            <span class="risk-title">Medio</span>
+            <span class="risk-desc">Requiere atención médica</span>
+          </div>
+        </label>
+
+        <label class="risk-card alto">
+          <input type="radio" name="consecuencia" value="Alto">
+          <div>
+            <span class="risk-title">Alto</span>
+            <span class="risk-desc">Lesión de alto potencial y descanso médico</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="equipos">Equipos y herramientas</label>
+          <select id="equipos">
+            <option value="Buen estado">Buen estado</option>
+            <option value="Mal estado">Mal estado</option>
+            <option value="Inadecuadas y/o inexistentes">Inadecuadas y/o inexistentes</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="epp">Equipo de protección personal</label>
+          <select id="epp">
+            <option value="Buen estado">Buen estado</option>
+            <option value="Mal estado">Mal estado</option>
+            <option value="Inadecuadas y/o inexistentes">Inadecuadas y/o inexistentes</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="protecciones">Protecciones fijas asociadas a la tarea</label>
+          <select id="protecciones">
+            <option value="Buen estado">Buen estado</option>
+            <option value="Mal estado">Mal estado</option>
+            <option value="Inadecuadas y/o inexistentes">Inadecuadas y/o inexistentes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="ordenLimpieza">Orden y limpieza</label>
+          <select id="ordenLimpieza">
+            <option value="Si">Si</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="puntosAtriccion">Puntos de atricción señalizados</label>
+          <select id="puntosAtriccion">
+            <option value="Si">Si</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+      </div>
+
+      <h2>3. Acciones a considerar (Solo llenar en caso se encuentre alguna desviación al procedimiento y/o exista alguna oportunidad de mejora)</h2>
+      <div style="margin-bottom: 10px;">
+        <button type="button" class="btn-add" onclick="agregarFilaAccion()">+ Adicionar fila de acción</button>
+      </div>
+      <div id="contenedorAcciones"></div>
+    </div>
+
+    <h2>Evidencia Fotográfica (Opcional)</h2>
+    <div class="media-box">
+      <div class="media-actions">
+        <label class="btn-file">
+          Tomar Foto
+          <input type="file" accept="image/*" capture="environment" onchange="procesarImagen(event)" style="display:none;">
+        </label>
+        <label class="btn-file">
+          Seleccionar de Galería
+          <input type="file" accept="image/*" onchange="procesarImagen(event)" style="display:none;">
+        </label>
+      </div>
+      <div id="previewFotoBox" class="hidden">
+        <img id="previewFoto" alt="Vista previa">
+        <div>
+          <button type="button" class="btn-link" onclick="quitarFoto()">Quitar foto</button>
+        </div>
+      </div>
+    </div>
+
+    <h2>Responsable de la Observación</h2>
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="observadorNombre">Nombre y Apellido: *</label>
+        <input type="text" id="observadorNombre" placeholder="Nombre y apellido del observador" required>
+      </div>
+      <div class="form-group">
+        <label for="correoObservador">Correo del Observador (envío PDF): *</label>
+        <input type="email" id="correoObservador" placeholder="correo@empresa.com" required>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 14px;">
+      <label for="correosNotificacion">Correos adicionales de notificación (separados por coma):</label>
+      <input type="text" id="correosNotificacion" placeholder="ssoma@empresa.com, jefe@empresa.com">
+    </div>
+
+    <div class="form-group">
+      <div class="firma-top">
+        <label style="margin:0;">Firma: *</label>
+        <button type="button" class="btn-link" onclick="limpiarFirma()">Limpiar firma</button>
+      </div>
+      <canvas id="firmaCanvas"></canvas>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-reset" onclick="resetearTodo()">Limpiar Formulario</button>
+      <button type="submit" class="btn-submit">Registrar OPT y Generar PDF</button>
+    </div>
+  </form>
+</div>
+
+<div class="container hidden" id="seg">
+  <h2 style="margin-top:0">Seguimiento de hallazgos de la OPT</h2>
+  <p class="mu" style="margin-top:0">Flujo: <b>1)</b> Levantamiento: lo registra el responsable del área con la asistencia del SSOMA de su empresa → <b>2)</b> Verificación de eficacia de quien hizo la OPT → <b>3)</b> Validación final del SSOMA Cosapi → Cerrada.</p>
+  <div id="segLogin" class="card"><p class="mu" style="margin-top:0">Ingrese con su correo. Le enviaremos un código de 6 dígitos. Verá solo los hallazgos en los que participa.</p>
+    <div class="bar"><input type="email" id="segMail" placeholder="Su correo" autocomplete="email" style="max-width:280px"><button class="btn" type="button" id="segGo">Enviar código</button></div>
+    <div class="bar hidden" id="segCodB"><input type="text" id="segCod" inputmode="numeric" maxlength="6" placeholder="Código de 6 dígitos" style="max-width:180px"><button class="btn" type="button" data-sa="ver">Ingresar</button></div></div>
+  <div id="segUser" class="bar hidden"><span class="mu" id="segWho"></span><button type="button" class="btn sec sm" data-sa="upd">Actualizar</button><button type="button" class="btn sec sm" data-sa="out">Salir</button></div>
+  <p class="mu" id="segMsg" role="status"></p>
+  <div class="bar" id="chips"></div>
+  <div id="segList"></div>
+</div>
+
+<div class="container hidden" id="lv">
+  <h2 id="lvT" style="margin-top:0">Seguimiento del hallazgo</h2>
+  <p class="mu" id="lvMsg" role="status">Cargando…</p>
+  <div id="lvBody"></div>
+</div>
+
+<!-- MODAL DE ESTADO -->
+<div id="modalOverlay" class="hidden">
+  <div class="modal-box">
+    <div id="modalLoading">
+      <p style="font-weight:700; color:var(--primary); margin:0 0 6px 0;">Guardando registro OPT...</p>
+      <p style="font-size:0.85rem; color:var(--muted); margin:0;">Generando PDF PG-SSOMA-23-F1, guardando evidencias y enviando correo.</p>
+    </div>
+    <div id="modalExito" class="hidden">
+      <p style="font-weight:800; color:#166534; font-size:1.1rem; margin:0 0 6px 0;">Registro guardado con éxito</p>
+      <p id="textoCodigoOpt" style="font-family:monospace; font-size:0.9rem; margin:6px 0;"></p>
+      <a id="linkPdfGenerado" href="#" target="_blank" class="btn-pdf">Abrir PDF</a>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn-reset" onclick="cerrarModalYReset()">Nuevo registro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Conexión con el servidor de Apps Script SIN cookies de Google: funciona aunque el celular tenga varias cuentas abiertas.
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxhI6hBjo-gsMC5PYKrVbNof7r21-JEaNKAZWSEdyH3LQaaV6MfkgbKFC43AL9xx6W-/exec';
+  (function () {
+    var G0 = window.google && google.script;
+    var mk = function (ok, ko) {
+      return new Proxy({}, { get: function (t, n) {
+        if (n === 'withSuccessHandler') return function (f) { return mk(f, ko); };
+        if (n === 'withFailureHandler') return function (f) { return mk(ok, f); };
+        if (n === 'withUserObject') return function () { return mk(ok, ko); };
+        return function () {
+          var a = [].slice.call(arguments);
+          fetch(API_URL, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: n, args: a }) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (j.error) throw new Error(j.error); if (ok) ok(j.result); })
+            .catch(function (e) { if (ko) ko(e); });
+        };
+      } });
+    };
+    try { window.google = { script: { run: mk(), host: G0 && G0.host } }; } catch (e) {}
+  })();
+
+  let fotoBase64 = '';
+  let firmaVacia = true;
+
+  window.onload = function() {
+    document.getElementById('fecha').valueAsDate = new Date();
+    inicializarCanvasFirma();
+    cargarLogosEncabezado();
+    cargarCatalogoCCV();
+    iniciarSeguimiento();
+    iniciarAccesoDni();
+  };
+
+  function cargarLogosEncabezado() {
+    if (!google || !google.script || !google.script.run) return;
+    google.script.run
+      .withSuccessHandler(function(logos) {
+        if (logos && logos.logoPrimero) {
+          const el1 = document.getElementById('logoPrimero');
+          el1.src = logos.logoPrimero;
+          el1.style.display = 'inline-block';
+        }
+        if (logos && logos.logoAlLado) {
+          const el2 = document.getElementById('logoAlLado');
+          el2.src = logos.logoAlLado;
+          el2.style.display = 'inline-block';
+        }
+      })
+      .obtenerLogosEncabezado();
+  }
+
+
+  // ===== Controles críticos (Bowtie) =====
+  const IMG_ACC = 'image/' + '*';
+  let catalogoCCV = [];
+  let estadoCCV = {};          // { riesgoId: { barreraId: {estado, comentario, foto} } }
+  let riesgosSel = [];
+
+  function cargarCatalogoCCV() {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        const cont = document.getElementById('listaRiesgos');
+        if (!res || !res.exito || !res.riesgos.length) {
+          cont.innerHTML = '<span style="color:#991b1b; font-size:0.85rem;">No se pudo cargar el catálogo de riesgos críticos' + (res && res.mensaje ? ': ' + res.mensaje : '') + '</span>';
+          return;
+        }
+        catalogoCCV = res.riesgos;
+        cont.innerHTML = catalogoCCV.map(r => `
+          <label class="riesgo-chip" id="chip_${r.id}">
+            <input type="checkbox" value="${r.id}" onchange="toggleRiesgo(this)">
+            <span>${esc(r.nombre)}<br><small style="font-weight:400; color:var(--muted);">${esc(r.evento)}</small></span>
+          </label>`).join('');
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById('listaRiesgos').innerHTML = '<span style="color:#991b1b;">Error al cargar el catálogo: ' + esc(String(err)) + '</span>';
+      })
+      .obtenerCatalogoCCV();
+  }
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function toggleCCV() {
+    const v = document.querySelector('input[name="tieneCCV"]:checked');
+    document.getElementById('bloqueCCV').classList.toggle('hidden', !(v && v.value === 'Si'));
+    actualizarCCV();
+  }
+
+  function toggleRiesgo(cb) {
+    const id = cb.value;
+    document.getElementById('chip_' + id).classList.toggle('sel', cb.checked);
+    if (cb.checked) { if (riesgosSel.indexOf(id) < 0) riesgosSel.push(id); estadoCCV[id] = estadoCCV[id] || {}; }
+    else { riesgosSel = riesgosSel.filter(x => x !== id); delete estadoCCV[id]; }
+    renderCCV();
+  }
+
+  function renderCCV() {
+    const cont = document.getElementById('contenedorCCV');
+    cont.innerHTML = riesgosSel.map(rid => {
+      const r = catalogoCCV.find(x => x.id === rid);
+      if (!r) return '';
+      const pre = r.barreras.filter(b => b.tipo !== 'Mitigadora');
+      const mit = r.barreras.filter(b => b.tipo === 'Mitigadora');
+      const bloque = (b) => `
+        <div class="barrera" id="bar_${rid}_${b.id}">
+          <div class="barrera-nombre">${esc(b.nombre)}${b.critica ? '<span class="tag-critica">CRÍTICA</span>' : ''}</div>
+          <div class="barrera-criterio">${esc(b.criterio)}</div>
+          <div class="estado-btns">
+            <button type="button" data-e="Cumple" onclick="marcar('${rid}','${b.id}','Cumple')">Cumple</button>
+            <button type="button" data-e="No cumple" onclick="marcar('${rid}','${b.id}','No cumple')">No cumple</button>
+            <button type="button" data-e="N.A." onclick="marcar('${rid}','${b.id}','N.A.')">N.A.</button>
+          </div>
+          <div class="barrera-detalle hidden"></div>
+        </div>`;
+      return `<div class="ccv-card">
+        <div class="ccv-head"><b>${esc(r.nombre)}</b><span>Evento top: ${esc(r.evento)}</span></div>
+        ${pre.length ? '<div class="ccv-sub">Barreras preventivas — evitan el evento</div>' + pre.map(bloque).join('') : ''}
+        ${mit.length ? '<div class="ccv-sub mit">Barreras mitigadoras — reducen la consecuencia</div>' + mit.map(bloque).join('') : ''}
+      </div>`;
+    }).join('');
+    riesgosSel.forEach(rid => Object.keys(estadoCCV[rid] || {}).forEach(bid => pintarBarrera(rid, bid)));
+    actualizarCCV();
+  }
+
+  function marcar(rid, bid, estado) {
+    const prev = estadoCCV[rid][bid] || {};
+    estadoCCV[rid][bid] = { estado: estado, comentario: prev.comentario || '', foto: estado === 'No cumple' ? (prev.foto || '') : '' };
+    const el = document.getElementById('bar_' + rid + '_' + bid);
+    if (el) el.classList.remove('pendiente');
+    pintarBarrera(rid, bid);
+    actualizarCCV();
+  }
+
+  function buscarBarrera(rid, bid) {
+    const r = catalogoCCV.find(x => x.id === rid);
+    return r ? r.barreras.find(b => b.id === bid) : null;
+  }
+
+  function pintarBarrera(rid, bid) {
+    const el = document.getElementById('bar_' + rid + '_' + bid);
+    if (!el) return;
+    const st = estadoCCV[rid][bid];
+    const b = buscarBarrera(rid, bid);
+    el.querySelectorAll('.estado-btns button').forEach(btn => {
+      btn.className = '';
+      if (st && btn.dataset.e === st.estado) btn.className = st.estado === 'Cumple' ? 'on-cumple' : st.estado === 'No cumple' ? 'on-nocumple' : 'on-na';
+    });
+    const det = el.querySelector('.barrera-detalle');
+    if (!st || st.estado === 'Cumple') { det.classList.add('hidden'); det.innerHTML = ''; return; }
+    det.classList.remove('hidden');
+    const esNo = st.estado === 'No cumple';
+    det.innerHTML = `
+      <textarea rows="2" placeholder="${esNo ? 'Describa la falla encontrada *' : 'Justifique por qué no aplica *'}"
+        oninput="estadoCCV['${rid}']['${bid}'].comentario=this.value">${esc(st.comentario)}</textarea>
+      ${esNo ? `<div class="media-actions">
+        <label class="btn-file">📷 Foto${b && b.critica ? ' *' : ''}<input type="file" accept="${IMG_ACC}" capture="environment" style="display:none;" onchange="fotoBarrera(event,'${rid}','${bid}')"></label>
+        <label class="btn-file">Galería<input type="file" accept="${IMG_ACC}" style="display:none;" onchange="fotoBarrera(event,'${rid}','${bid}')"></label>
+      </div>${st.foto ? `<img src="${st.foto}"><button type="button" class="btn-link" onclick="estadoCCV['${rid}']['${bid}'].foto='';pintarBarrera('${rid}','${bid}')">Quitar foto</button>` : ''}` : ''}`;
+  }
+
+  function fotoBarrera(e, rid, bid) {
+    const file = e.target.files[0];
+    if (!file) return;
+    comprimirImagen(file, 800, 0.65, function(uri) {
+      estadoCCV[rid][bid].foto = uri;
+      pintarBarrera(rid, bid);
+    });
+  }
+
+  function comprimirImagen(file, maxW, q, cb) {
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const img = new Image();
+      img.onload = function() {
+        const c = document.createElement('canvas');
+        const sc = img.width > maxW ? maxW / img.width : 1;
+        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', q));
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function ccvActivo() {
+    const v = document.querySelector('input[name="tieneCCV"]:checked');
+    return !!(v && v.value === 'Si');
+  }
+
+  function resumenCCV() {
+    let total = 0, resp = 0, ok = 0, nok = 0;
+    const fallasCriticas = [];
+    riesgosSel.forEach(rid => {
+      const r = catalogoCCV.find(x => x.id === rid);
+      if (!r) return;
+      r.barreras.forEach(b => {
+        total++;
+        const st = estadoCCV[rid][b.id];
+        if (!st) return;
+        resp++;
+        if (st.estado === 'Cumple') ok++;
+        if (st.estado === 'No cumple') { nok++; if (b.critica) fallasCriticas.push(r.nombre + ': ' + b.nombre); }
+      });
+    });
+    return { total, resp, ok, nok, fallasCriticas };
+  }
+
+  function actualizarCCV() {
+    const activo = ccvActivo();
+    const s = activo ? resumenCCV() : { total: 0, resp: 0, ok: 0, nok: 0, fallasCriticas: [] };
+    document.getElementById('ccvResumen').textContent = activo && s.total
+      ? `Respondidas ${s.resp} de ${s.total} barreras · Cumple ${s.ok} · No cumple ${s.nok}` : '';
+    const alerta = document.getElementById('alertaDetener');
+    alerta.classList.toggle('hidden', !s.fallasCriticas.length);
+    document.getElementById('listaFallasCriticas').innerHTML = s.fallasCriticas.map(f => '<li>' + esc(f) + '</li>').join('');
+    document.getElementById('grupoReinicio').classList.toggle('hidden', document.getElementById('estadoRestitucion').value !== 'Restituido en sitio');
+    // Si alguna barrera no cumple, la práctica no cumple el estándar
+    const nota = document.getElementById('notaAutoNo');
+    if (s.nok > 0) {
+      const rNo = document.querySelector('input[name="cumpleEstandares"][value="No"]');
+      if (!rNo.checked) { rNo.checked = true; toggleSeccionNo(); }
+      nota.classList.remove('hidden');
+    } else {
+      nota.classList.add('hidden');
+    }
+  }
+
+  function validarCCV() {
+    const v = document.querySelector('input[name="tieneCCV"]:checked');
+    if (!v) return 'Indique si la tarea involucra algún riesgo crítico (ítem 2).';
+    if (v.value !== 'Si') return '';
+    if (!riesgosSel.length) return 'Seleccione al menos un riesgo crítico.';
+    for (const rid of riesgosSel) {
+      const r = catalogoCCV.find(x => x.id === rid);
+      let na = 0;
+      for (const b of r.barreras) {
+        const st = estadoCCV[rid][b.id];
+        const ir = () => { const el = document.getElementById('bar_' + rid + '_' + b.id); el.classList.add('pendiente'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+        if (!st) { ir(); return `Falta evaluar la barrera "${b.nombre}" (${r.nombre}).`; }
+        if (st.estado !== 'Cumple' && !String(st.comentario || '').trim()) { ir(); return `Complete ${st.estado === 'N.A.' ? 'la justificación de N.A.' : 'la descripción de la falla'} en "${b.nombre}".`; }
+        if (st.estado === 'No cumple' && b.critica && !st.foto) { ir(); return `Adjunte la foto de la barrera crítica que no cumple: "${b.nombre}".`; }
+        if (st.estado === 'N.A.') na++;
+      }
+      if (na === r.barreras.length) return `Todas las barreras de "${r.nombre}" están como N.A.: si no aplica ninguna, quite ese riesgo.`;
+    }
+    const s = resumenCCV();
+    if (s.fallasCriticas.length) {
+      if (!document.getElementById('accionInmediata').value.trim()) return 'Registre la acción inmediata tomada al detener la tarea.';
+      const est = document.getElementById('estadoRestitucion').value;
+      if (!est) return 'Indique el estado del control (restituido o pendiente).';
+      if (est === 'Restituido en sitio' && !document.getElementById('reinicioPor').value.trim()) return 'Indique quién autorizó reanudar la tarea.';
+    }
+    if (!document.querySelector('input[name="dialogoCCV"]:checked')) return 'Responda si el trabajador identifica las barreras que lo protegen.';
+    return '';
+  }
+
+  function datosCCV() {
+    if (!ccvActivo()) return null;
+    const dlg = document.querySelector('input[name="dialogoCCV"]:checked');
+    return {
+      riesgos: riesgosSel.map(rid => {
+        const r = catalogoCCV.find(x => x.id === rid);
+        return { id: r.id, nombre: r.nombre, evento: r.evento,
+          barreras: r.barreras.map(b => Object.assign({}, b, estadoCCV[rid][b.id])) };
+      }),
+      accionInmediata: document.getElementById('accionInmediata').value.trim(),
+      estadoRestitucion: document.getElementById('estadoRestitucion').value,
+      reinicioPor: document.getElementById('reinicioPor').value.trim(),
+      dialogo: dlg ? dlg.value : ''
+    };
+  }
+
+  function resetCCV() {
+    estadoCCV = {}; riesgosSel = [];
+    document.querySelectorAll('#listaRiesgos input[type=checkbox]').forEach(cb => { cb.checked = false; });
+    document.querySelectorAll('.riesgo-chip').forEach(c => c.classList.remove('sel'));
+    document.getElementById('contenedorCCV').innerHTML = '';
+    document.getElementById('bloqueCCV').classList.add('hidden');
+    actualizarCCV();
+  }
+
+
+  // ===== Empresas (misma lista que Inspecciones) =====
+  let USR = null;
+  function iniciarAccesoDni() {
+    document.getElementById('optForm').style.display = 'none';
+    const inp = document.getElementById('dniAcceso');
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); validarAcceso(); } });
+    let guardado = ''; try { guardado = sessionStorage.getItem('optDni') || ''; } catch (e) {}
+    if (guardado) { inp.value = guardado; validarAcceso(); }
+  }
+  function validarAcceso() {
+    const inp = document.getElementById('dniAcceso'), msg = document.getElementById('dniMsg'), btn = document.getElementById('btnDni');
+    const dni = inp.value.replace(/\D/g, '');
+    if (dni.length < 7 || dni.length > 8) { msg.textContent = 'Escriba un DNI válido de 8 dígitos.'; return; }
+    msg.textContent = ''; btn.disabled = true; btn.textContent = 'Verificando...';
+    google.script.run.withSuccessHandler(function (p) {
+      btn.disabled = false; btn.textContent = 'Ingresar';
+      USR = p; try { sessionStorage.setItem('optDni', p.dni); } catch (e) {}
+      document.getElementById('accesoDni').style.display = 'none';
+      document.getElementById('optForm').style.display = '';
+      const u = document.getElementById('usuarioDni'); u.style.display = '';
+      u.innerHTML = 'Registrando como <b>' + esc(p.nombre) + '</b>' + (p.cargo ? ' · ' + esc(p.cargo) : '') + (p.empresa ? ' · ' + esc(p.empresa) : '') +
+        ' &nbsp; <button type="button" class="btn-link" onclick="salirDni()">Cambiar de persona</button>';
+      aplicarUsuario_(); cargarEmpresas();
+    }).withFailureHandler(function (err) {
+      btn.disabled = false; btn.textContent = 'Ingresar';
+      try { sessionStorage.removeItem('optDni'); } catch (e) {}
+      msg.textContent = String((err && err.message) || err).replace(/^(Exception|Error):\s*/i, '');
+    }).validarDni(dni);
+  }
+  function aplicarUsuario_() {
+    if (!USR) return;
+    const o = document.getElementById('observadorNombre'); o.value = USR.nombre; o.readOnly = true; o.style.background = '#f1f5f9';
+  }
+  function salirDni() {
+    USR = null; try { sessionStorage.removeItem('optDni'); } catch (e) {}
+    document.getElementById('optForm').style.display = 'none';
+    document.getElementById('usuarioDni').style.display = 'none';
+    document.getElementById('accesoDni').style.display = '';
+    document.getElementById('dniAcceso').value = '';
+    const o = document.getElementById('observadorNombre'); o.readOnly = false; o.value = ''; o.style.background = '';
+  }
+  let EMP = [];
+  function cargarEmpresas() {
+    google.script.run.withSuccessHandler(function (r) {
+      EMP = r || [];
+      document.getElementById('empresaSel').innerHTML = '<option value="">— Seleccione —</option>' + EMP.map(function (e, i) { return '<option value="' + esc(e.empresa) + '">' + esc(e.empresa) + '</option>'; }).join('') + '<option value="__otra">Otra (escribir datos)</option>';
+    }).withFailureHandler(function () {
+      document.getElementById('empresaSel').innerHTML = '<option value="">(no se pudo cargar la lista)</option><option value="__otra">Otra</option>';
+    }).listarEmpresas(USR ? USR.dni : '');
+  }
+  function empresaElegida() {
+    const v = document.getElementById('empresaSel').value, e = EMP.filter(function (x) { return x.empresa === v; })[0];
+    if (e) { document.getElementById('respArea').value = e.prod || ''; document.getElementById('respAreaMail').value = e.mail || ''; }
+  }
+
+  // ===== Seguimiento autogestionado =====
+  const EC = { 'Vencida': '#B3392F', 'Por vencer': '#B7791F', 'En plazo': '#2E7D4F', 'Levantada': '#0877AE', 'No eficaz': '#8E24AA', 'Por validar Cosapi': '#00838F', 'Cerrada': '#5B6B75' };
+  const ACC_EVID = 'image/' + '*,application/pdf,.doc,.docx,.xls,.xlsx';
+  const RL = { area: 'Responsable del área', ssomaEmp: 'SSOMA de la empresa', obs: 'Observador (OPT)', cosapi: 'SSOMA Cosapi' };
+  let SEG = [], SF = 'pend', STK = '', SMAIL = '', LVA = null;
+  const $ = function (i) { return document.getElementById(i); };
+  function hoyISO() { const d = new Date(), z = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+
+  function iniciarSeguimiento() {
+    $('tn').onclick = function () { tab(0); };
+    $('ts').onclick = function () { tab(1); };
+    $('segGo').onclick = segGo;
+    $('seg').addEventListener('click', segClick);
+    const q = new URLSearchParams(location.search);
+    if (q.get('obs')) lvMode({ obs: q.get('obs'), r: q.get('r'), m: q.get('m'), k: q.get('k') });
+    else if (location.hash === '#seg') tab(1);
+  }
+  function tab(s) {
+    $('main').classList.toggle('hidden', !!s); $('seg').classList.toggle('hidden', !s);
+    $('tn').classList.toggle('on', !s); $('ts').classList.toggle('on', !!s);
+    if (s) segLoad();
+  }
+  function segTok() { try { return localStorage.getItem('optSegTok') || ''; } catch (e) { return ''; } }
+  function segSet(t, m) { STK = t; SMAIL = m; try { if (t) { localStorage.setItem('optSegTok', t); localStorage.setItem('optSegMail', m); } else localStorage.removeItem('optSegTok'); } catch (e) {} }
+  function segLoginUI() {
+    $('segLogin').classList.remove('hidden'); $('segUser').classList.add('hidden'); $('chips').innerHTML = ''; $('segList').innerHTML = '';
+    try { const m = localStorage.getItem('optSegMail'); if (m && !$('segMail').value) $('segMail').value = m; } catch (e) {}
+  }
+  function segGo() {
+    const m = $('segMail').value.trim(); if (!m) { $('segMsg').textContent = 'Escriba su correo.'; return; }
+    $('segMsg').textContent = 'Enviando código…';
+    google.script.run.withSuccessHandler(function () { $('segCodB').classList.remove('hidden'); $('segCod').value = ''; $('segCod').focus(); $('segMsg').textContent = 'Le enviamos un código a ' + m + '. Revise su bandeja de entrada (o la de spam).'; })
+      .withFailureHandler(function (e) { $('segMsg').textContent = e.message; }).solicitarCodigo(m);
+  }
+  function segVer() {
+    const m = $('segMail').value.trim(), c = $('segCod').value.trim(); if (!c) { $('segMsg').textContent = 'Escriba el código.'; return; }
+    $('segMsg').textContent = 'Verificando…';
+    google.script.run.withSuccessHandler(function (r) { segSet(r.token, r.mail); $('segCodB').classList.add('hidden'); segLoad(); })
+      .withFailureHandler(function (e) { $('segMsg').textContent = e.message; }).verificarCodigo(m, c);
+  }
+  function segLoad() {
+    if (!STK) STK = segTok(); if (!STK) { segLoginUI(); return; }
+    $('segMsg').textContent = 'Cargando…';
+    google.script.run.withSuccessHandler(function (r) {
+      SEG = r.obs; SMAIL = r.mail; $('segLogin').classList.add('hidden'); $('segUser').classList.remove('hidden');
+      $('segWho').textContent = 'Ingresó como ' + r.mail + (r.cosapi ? ' (SSOMA Cosapi)' : '');
+      $('segMsg').textContent = SEG.length ? '' : 'No tiene hallazgos asignados.'; segDraw();
+    }).withFailureHandler(function (e) { segSet('', ''); segLoginUI(); $('segMsg').textContent = e.message; }).misHallazgos(STK);
+  }
+  function segAcc(o) { const r = o.roles || [], e = o.estado; return r.indexOf('area') >= 0 && /^(Abierta|Vencida|Por vencer|En plazo|No eficaz)$/.test(e) ? 'lev' : r.indexOf('obs') >= 0 && e === 'Levantada' ? 'val' : r.indexOf('cosapi') >= 0 && e === 'Por validar Cosapi' ? 'coz' : ''; }
+  function segOk(o, f) { const e = o.estado; return f === 'todas' || (f === 'pend' ? !!segAcc(o) : f === 'abiertas' ? e !== 'Cerrada' : f === 'vencidas' ? e === 'Vencida' : f === 'verificar' ? e === 'Levantada' : f === 'cosapi' ? e === 'Por validar Cosapi' : f === 'cerradas' ? e === 'Cerrada' : false); }
+  function segDraw() {
+    const F = [['pend', 'Pendientes para mí'], ['abiertas', 'Abiertos'], ['vencidas', 'Vencidos'], ['verificar', 'Por verificar observador'], ['cosapi', 'Por validar Cosapi'], ['cerradas', 'Cerrados'], ['todas', 'Todos']];
+    $('chips').innerHTML = F.map(function (f) { return '<button type="button" class="btn sm ' + (SF === f[0] ? '' : 'sec') + '" data-f="' + f[0] + '">' + f[1] + ' (' + SEG.filter(function (o) { return segOk(o, f[0]); }).length + ')</button>'; }).join('');
+    const L = SEG.filter(function (o) { return segOk(o, SF); });
+    $('segList').innerHTML = L.length ? L.map(tarjeta).join('') : '<p class="mu">No hay hallazgos en esta vista.</p>';
+  }
+  function pasos(o) {
+    const e = o.estado, p1 = /^(Levantada|Por validar Cosapi|Cerrada)$/.test(e), p2 = /^(Por validar Cosapi|Cerrada)$/.test(e), p3 = e === 'Cerrada';
+    const li = function (ok, tx, det) { return '<li style="' + (ok ? 'color:#2E7D4F' : '') + '">' + (ok ? '✔ ' : '○ ') + tx + (ok && det ? ': ' + det : '') + '</li>'; };
+    return '<ol class="pasos mu">' +
+      li(p1, '1. Levantamiento (responsable del área + SSOMA de la empresa)', esc(o['Fecha ejecutada']) + (o['Levantado por'] ? ' · ' + esc(o['Levantado por']) : '') + (o['SSOMA que asistió'] ? ' · asistió ' + esc(o['SSOMA que asistió']) : '') + (o['Medidas correctivas implementadas'] ? ' · ' + esc(o['Medidas correctivas implementadas']) : '') + (o['Evidencias levantamiento'] ? ' · <a href="' + esc(o['Evidencias levantamiento']) + '" target="_blank" rel="noopener">evidencias</a>' : '')) +
+      li(p2, '2. Verificación de eficacia (quien hizo la OPT)', 'eficaz · ' + esc(o['Fecha eficacia']) + (o['Validado por (observador)'] ? ' · ' + esc(o['Validado por (observador)']) : '')) +
+      li(p3, '3. Validación SSOMA Cosapi', o['Validación SSOMA Cosapi'] ? 'conforme · ' + esc(o['Fecha validación Cosapi']) + ' · ' + esc(o['Validado por (Cosapi)']) : '') + '</ol>';
+  }
+  function cabecera(o) {
+    const e = o.estado, c = EC[e] || '#999', d = (o.dias !== '' && o.dias != null && /^(Vencida|Por vencer|En plazo)$/.test(e)) ? ' · ' + (o.dias < 0 ? 'hace ' + (-o.dias) + ' d' : o.dias + ' d') : '';
+    const pz = o.plazo ? ' <span class="bd" style="background:' + (o.plazo === 'En plazo' ? '#2E7D4F' : '#B3392F') + '">Levantada ' + esc(o.plazo.toLowerCase()) + '</span>' : '';
+    return '<div class="rowx"><b>' + esc(o.Ticket) + '</b><span><span class="bd" style="background:' + c + '">' + esc(e) + d + '</span>' + pz + '</span></div>' +
+      '<p style="margin:6px 0">' + esc(o['Riesgo Crítico']) + ' · <b>' + esc(o['Barrera']) + '</b>' + (o['Crítica'] === 'Sí' ? ' <span class="tag-critica">CRÍTICA</span>' : '') + '</p>' +
+      '<div class="mu">Falla observada: ' + esc(o['Falla observada'] || '—') + (o['Foto falla'] ? ' · <a href="' + esc(o['Foto falla']) + '" target="_blank" rel="noopener">foto</a>' : '') + (o['Tarea detenida'] === 'Sí' ? ' · <b style="color:#991b1b">tarea detenida</b>' : '') + '</div>' +
+      '<div class="mu">' + esc(o['Área']) + (o['Empresa'] ? ' · ' + esc(o['Empresa']) : '') + ' · OPT ' + esc(o['Fecha OPT']) + ' · Límite ' + esc(o['Fecha límite'] || '—') + ' · Resp. área: ' + esc(o['Responsable Área'] || o['Email Responsable'] || '—') + ' · Observador: ' + esc(o['Observador'] || o['Email Observador'] || '—') + '</div>';
+  }
+  function tarjeta(o) {
+    const e = o.estado, ac = segAcc(o), t = esc(o.Ticket);
+    const bt = { lev: e === 'No eficaz' ? 'Registrar nuevo levantamiento' : 'Registrar levantamiento', val: 'Verificar eficacia', coz: 'Validación SSOMA Cosapi' }[ac];
+    return '<div class="card" style="border-left-color:' + (EC[e] || '#999') + '">' + cabecera(o) +
+      '<div class="mu">Su rol: ' + (o.roles || []).map(function (x) { return RL[x]; }).join(', ') + '</div>' + pasos(o) +
+      (e === 'No eficaz' && o['Plan de acción (si No)'] ? '<div class="mu" style="color:#8E24AA"><b>Devuelto:</b> ' + esc(o['Plan de acción (si No)']) + '</div>' : '') +
+      (ac ? '<div class="bar"><button type="button" class="btn sm" data-t="' + t + '">' + bt + '</button></div><div class="sub hidden" id="ed_' + t + '"><div class="g">' + accHTML(ac, o) + '<div><button type="button" class="btn sm" data-sv="' + t + '" data-ac="' + ac + '">Guardar</button></div></div></div>' : '') + '</div>';
+  }
+  function segClick(e) {
+    const b = e.target.closest && e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.f) { SF = d.f; segDraw(); }
+    else if (d.sa === 'ver') segVer();
+    else if (d.sa === 'upd') segLoad();
+    else if (d.sa === 'out') { segSet('', ''); SEG = []; $('segCodB').classList.add('hidden'); segLoginUI(); $('segMsg').textContent = ''; }
+    else if (d.t) { $('ed_' + d.t).classList.toggle('hidden'); }
+    else if (d.sv) {
+      b.disabled = true; $('segMsg').textContent = 'Preparando evidencias…';
+      juntar($('ed_' + d.sv)).then(function (u) {
+        $('segMsg').textContent = 'Guardando…';
+        google.script.run.withSuccessHandler(function (r) { $('segMsg').textContent = 'Registrado. Estado: ' + r.estado + '. Se avisó por correo al siguiente responsable.'; segLoad(); })
+          .withFailureHandler(function (er) { b.disabled = false; $('segMsg').textContent = er.message; }).registrarSeguimiento(STK, d.sv, d.ac, u);
+      }).catch(function (er) { b.disabled = false; $('segMsg').textContent = er.message; });
+    }
+  }
+  function accHTML(ac, o) {
+    const F = function (lb, x, cl) { return '<label' + (cl ? ' class="' + cl + '"' : '') + '>' + lb + x + '</label>'; };
+    const T = function (k, ph) { return '<textarea data-k="' + k + '" rows="3" placeholder="' + (ph || '') + '"></textarea>'; };
+    const D = function (k) { return '<input type="date" data-k="' + k + '" value="' + hoyISO() + '" max="' + hoyISO() + '">'; };
+    const FI = function (req) { return F('Evidencias' + (req ? ' (obligatorio)' : ' (opcional)') + ' · fotos o documentos, hasta 15', '<input type="file" data-files="1" multiple accept="' + ACC_EVID + '"><span class="mu" data-fl></span>', 'full'); };
+    if (ac === 'lev') return '<p class="full mu" style="margin:0">Registre solo lo que <b>ya se implementó</b> para restituir la barrera (no lo que se implementará).</p>' + F('Fecha de implementación', D('fejec')) + F('SSOMA de la empresa que asistió', '<input type="text" data-k="asis" value="' + esc(o.ssomaEmp || '') + '">') + F('Medidas correctivas implementadas', T('corr', 'Qué se corrigió en campo para restituir la barrera'), 'full') + F('Medidas preventivas implementadas', T('prev', 'Qué se implementó para que no vuelva a fallar'), 'full') + F('Recursos empleados', T('rec', 'Personal, materiales, equipos, horas…'), 'full') + F('Comentarios', T('com'), 'full') + FI(1);
+    if (ac === 'val') return F('Fecha de verificación en campo', D('fver')) + F('¿La barrera restituida es eficaz?', '<select data-k="efec"><option value="">Seleccione…</option><option value="Si">Sí, es eficaz</option><option value="No">No, falta corregir</option></select>') + F('Comentarios (obligatorio si no es eficaz)', T('com'), 'full') + FI(0);
+    if (ac === 'coz') return F('Fecha de validación', D('fver')) + F('Validación final', '<select data-k="ok"><option value="">Seleccione…</option><option value="Conforme">Conforme (cerrar hallazgo)</option><option value="No conforme">No conforme (devolver al área)</option></select>') + F('Comentarios (obligatorio si no es conforme)', T('com'), 'full') + FI(0);
+    return '';
+  }
+  function achicar(f) {
+    return new Promise(function (ok, ko) {
+      const rd = new FileReader(); rd.onerror = function () { ko(new Error('No se pudo leer ' + f.name)); };
+      if (!/^image\//.test(f.type)) { if (f.size > 8e6) { ko(new Error(f.name + ' supera 8 MB.')); return; } rd.onload = function () { ok({ n: f.name, t: f.type || 'application/octet-stream', b64: String(rd.result).split(',')[1] }); }; rd.readAsDataURL(f); return; }
+      rd.onload = function () { const im = new Image(); im.onload = function () { const m = 1600, r = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok({ n: f.name.replace(/\.[^.]+$/, '') + '.jpg', t: 'image/jpeg', b64: c.toDataURL('image/jpeg', 0.8).split(',')[1] }); }; im.onerror = function () { ko(new Error('Imagen no válida: ' + f.name)); }; im.src = rd.result; };
+      rd.readAsDataURL(f);
+    });
+  }
+  function juntar(box) {
+    const u = {}, fs = [];
+    box.querySelectorAll('[data-k]').forEach(function (i) { u[i.dataset.k] = i.value; });
+    box.querySelectorAll('input[data-files]').forEach(function (i) { [].slice.call(i.files || []).forEach(function (f) { fs.push(f); }); });
+    if (fs.length > 15) return Promise.reject(new Error('Máximo 15 archivos.'));
+    return Promise.all(fs.map(achicar)).then(function (a) { u.files = a; return u; });
+  }
+  document.addEventListener('change', function (e) { const t = e.target; if (t.dataset && t.dataset.files) { const s = t.parentNode.querySelector('[data-fl]'); if (s) s.textContent = t.files.length ? ' ' + t.files.length + ' archivo(s) seleccionado(s)' : ''; } });
+
+  // ===== Pantalla que se abre desde el botón del correo =====
+  function lvMode(p) { LVA = { t: p.obs, r: p.r, m: p.m, k: p.k }; ['main', 'nav', 'seg'].forEach(function (i) { $(i).classList.add('hidden'); }); $('lv').classList.remove('hidden'); lvLoad(); }
+  function lvLoad() { $('lvMsg').textContent = 'Cargando…'; google.script.run.withSuccessHandler(lvDraw).withFailureHandler(function (e) { $('lvMsg').textContent = e.message; $('lvBody').innerHTML = ''; }).verHallazgo(LVA); }
+  function lvDraw(o) {
+    const e = o.estado; let ac = segAcc(o); if (LVA.r && ac && ac !== LVA.r) ac = '';
+    const nom = { lev: 'Registrar levantamiento', val: 'Verificar eficacia', coz: 'Validación final SSOMA Cosapi' };
+    const msg = ac ? '' : (e === 'Cerrada' ? 'Este hallazgo ya está cerrado.' : e === 'Levantada' ? 'Levantamiento registrado. Pendiente de verificación de eficacia por quien hizo la OPT.' : e === 'Por validar Cosapi' ? 'Eficacia verificada. Pendiente de validación del SSOMA de Cosapi.' : 'No hay acciones pendientes para usted en esta etapa.');
+    const H = (o.historial || []).map(function (h) { return '<li><b>' + esc(h.f) + '</b> · ' + esc(h.a) + ' · ' + esc(h.p) + (h.d ? '<br><span class="mu">' + esc(h.d) + '</span>' : '') + (h.e ? ' · <a href="' + esc(h.e) + '" target="_blank" rel="noopener">evidencias</a>' : '') + '</li>'; }).join('');
+    $('lvT').textContent = (ac ? nom[ac] : 'Seguimiento') + ' · ' + o.Ticket; $('lvMsg').textContent = msg;
+    $('lvBody').innerHTML = '<div class="card" style="border-left-color:' + (EC[e] || '#999') + '">' + cabecera(o) +
+      '<div class="mu">Ingresó como ' + esc(o.mail) + ' (' + (o.roles || []).map(function (x) { return RL[x]; }).join(', ') + ')' + (o['Enlace PDF'] ? ' · <a href="' + esc(o['Enlace PDF']) + '" target="_blank" rel="noopener">PDF de la OPT</a>' : '') + '</div>' + pasos(o) + '</div>' +
+      (ac ? '<div class="card"><h3 style="margin-top:0">' + nom[ac] + '</h3><div class="g" id="lvF">' + accHTML(ac, o) + '</div><div class="bar"><button type="button" class="btn" id="lvSave">Guardar y notificar</button></div></div>' : '') +
+      '<div class="card"><h3 style="margin-top:0">Trazabilidad</h3>' + (H ? '<ol style="padding-left:18px;margin:0">' + H + '</ol>' : '<p class="mu">Sin registros todavía.</p>') + '</div>';
+    const b = $('lvSave');
+    if (b) b.onclick = function () {
+      b.disabled = true; $('lvMsg').textContent = 'Preparando evidencias…';
+      juntar($('lvF')).then(function (u) {
+        $('lvMsg').textContent = 'Guardando y notificando…';
+        google.script.run.withSuccessHandler(function (r) { $('lvMsg').textContent = 'Registrado el ' + new Date().toLocaleString('es-PE') + '. Estado: ' + r.estado + '. Se notificó por correo al siguiente responsable.'; lvLoad(); })
+          .withFailureHandler(function (er) { b.disabled = false; $('lvMsg').textContent = er.message; }).registrarSeguimiento(LVA, LVA.t, ac, u);
+      }).catch(function (er) { b.disabled = false; $('lvMsg').textContent = er.message; });
+    };
+  }
+
+  function toggleSeccionNo() {
+    const val = document.querySelector('input[name="cumpleEstandares"]:checked').value;
+    const bloque = document.getElementById('bloqueDesviacion');
+    if (val === 'No') {
+      bloque.classList.remove('hidden');
+      if (document.getElementById('contenedorAcciones').children.length === 0) {
+        agregarFilaAccion();
+      }
+    } else {
+      bloque.classList.add('hidden');
+    }
+  }
+
+  function agregarFilaAccion() {
+    const cont = document.getElementById('contenedorAcciones');
+    const idx = cont.children.length + 1;
+    const div = document.createElement('div');
+    div.className = 'accion-card fila-accion';
+    div.innerHTML = `
+      <div class="accion-header">
+        <span>Acción #${idx}</span>
+        <button type="button" class="btn-remove" onclick="this.closest('.fila-accion').remove()">Eliminar</button>
+      </div>
+      <div class="grid-3">
+        <div class="form-group">
+          <label>Acción *</label>
+          <input type="text" class="inp-accion" placeholder="Describa la acción">
+        </div>
+        <div class="form-group">
+          <label>Responsable *</label>
+          <input type="text" class="inp-resp" placeholder="Responsable">
+        </div>
+        <div class="form-group">
+          <label>Fecha *</label>
+          <input type="date" class="inp-fecha">
+        </div>
+      </div>
+    `;
+    cont.appendChild(div);
+  }
+
+  function procesarImagen(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxW = 900;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        fotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+        document.getElementById('previewFoto').src = fotoBase64;
+        document.getElementById('previewFotoBox').classList.remove('hidden');
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function quitarFoto() {
+    fotoBase64 = '';
+    document.getElementById('previewFoto').src = '';
+    document.getElementById('previewFotoBox').classList.add('hidden');
+  }
+
+  function inicializarCanvasFirma() {
+    const canvas = document.getElementById('firmaCanvas');
+    const ctx = canvas.getContext('2d');
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width || 600;
+    canvas.height = rect.height || 130;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#0f172a';
+
+    let dibujando = false;
+
+    const getPos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - r.left, y: clientY - r.top };
+    };
+
+    const start = (e) => {
+      dibujando = true;
+      firmaVacia = false;
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    };
+
+    const move = (e) => {
+      if (!dibujando) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    };
+
+    const end = () => { dibujando = false; };
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', end);
+  }
+
+  function limpiarFirma() {
+    const canvas = document.getElementById('firmaCanvas');
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    firmaVacia = true;
+  }
+
+  function enviarFormulario(e) {
+    e.preventDefault();
+    if (firmaVacia) {
+      alert('Por favor, ingrese la firma del responsable de la observación.');
+      return;
+    }
+
+    const errCCV = validarCCV();
+    if (errCCV) {
+      alert(errCCV);
+      return;
+    }
+
+    if (ccvActivo() && resumenCCV().nok > 0) {
+      const ra = document.getElementById('respArea').value.trim(), rm = document.getElementById('respAreaMail').value.trim();
+      if (!ra || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rm)) {
+        alert('Hay barreras que no cumplen: indique el responsable del área y un correo válido para que reciba el pedido de levantamiento.');
+        document.getElementById('respArea').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }
+
+    const cumple = document.querySelector('input[name="cumpleEstandares"]:checked').value;
+    if (cumple === 'Si' && ccvActivo() && resumenCCV().nok > 0) {
+      alert('Hay barreras que no cumplen: marque "No" en Cumplimiento de Estándares.');
+      return;
+    }
+    const tipoAct = document.querySelector('input[name="tipoActividad"]:checked').value;
+    const consChecked = document.querySelector('input[name="consecuencia"]:checked');
+
+    if (cumple === 'No') {
+      const opp = document.getElementById('oportunidadMejora').value.trim();
+      if (!opp) {
+        alert('Debe completar el ítem 1. OPORTUNIDAD DE MEJORA cuando marca NO.');
+        return;
+      }
+      if (!consChecked) {
+        alert('Debe seleccionar la probable consecuencia (Leve, Medio o Alto) en el ítem 2.');
+        return;
+      }
+    }
+
+    const acciones = [];
+    if (cumple === 'No') {
+      document.querySelectorAll('.fila-accion').forEach(fila => {
+        const accion = fila.querySelector('.inp-accion').value.trim();
+        const responsable = fila.querySelector('.inp-resp').value.trim();
+        const fecha = fila.querySelector('.inp-fecha').value;
+        if (accion) {
+          acciones.push({ accion, responsable, fecha });
+        }
+      });
+    }
+
+    const datos = {
+      dniObservador: (USR ? USR.dni : ''),
+      trabajador: document.getElementById('trabajador').value.trim(),
+      area: document.getElementById('area').value.trim(),
+      fecha: document.getElementById('fecha').value,
+      cargo: document.getElementById('cargo').value.trim(),
+      tiempoEmpresa: document.getElementById('tiempoEmpresa').value.trim(),
+      tiempoCargo: document.getElementById('tiempoCargo').value.trim(),
+      actividad: document.getElementById('actividad').value.trim(),
+      supervisor: document.getElementById('supervisor').value.trim(),
+      tipoActividad: tipoAct,
+      cumpleEstandares: cumple,
+      oportunidadMejora: document.getElementById('oportunidadMejora').value.trim(),
+      consecuencia: consChecked ? consChecked.value : 'N/A',
+      equipos: document.getElementById('equipos').value,
+      epp: document.getElementById('epp').value,
+      protecciones: document.getElementById('protecciones').value,
+      ordenLimpieza: document.getElementById('ordenLimpieza').value,
+      puntosAtriccion: document.getElementById('puntosAtriccion').value,
+      acciones: acciones,
+      observadorNombre: document.getElementById('observadorNombre').value.trim(),
+      correoObservador: document.getElementById('correoObservador').value.trim(),
+      correosNotificacion: document.getElementById('correosNotificacion').value.trim(),
+      fotoBase64: fotoBase64,
+      ccv: datosCCV(),
+      empresa: document.getElementById('empresaSel').value === '__otra' ? '' : document.getElementById('empresaSel').value,
+      respArea: document.getElementById('respArea').value.trim(),
+      respAreaMail: document.getElementById('respAreaMail').value.trim(),
+      firmaBase64: document.getElementById('firmaCanvas').toDataURL('image/png')
+    };
+
+    document.getElementById('modalOverlay').classList.remove('hidden');
+    document.getElementById('modalLoading').classList.remove('hidden');
+    document.getElementById('modalExito').classList.add('hidden');
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.exito) {
+          document.getElementById('modalLoading').classList.add('hidden');
+          document.getElementById('modalExito').classList.remove('hidden');
+          document.getElementById('textoCodigoOpt').innerText = res.id + ((res.tickets && res.tickets.length) ? '\nHallazgos para levantamiento: ' + res.tickets.join(', ') : '');
+          document.getElementById('linkPdfGenerado').href = res.urlPdf;
+        } else {
+          alert('Error al guardar: ' + (res ? res.mensaje : 'Respuesta vacía'));
+          document.getElementById('modalOverlay').classList.add('hidden');
+        }
+      })
+      .withFailureHandler(err => {
+        alert('Error de conexión: ' + err);
+        document.getElementById('modalOverlay').classList.add('hidden');
+      })
+      .guardarOPT(datos);
+  }
+
+  function resetearTodo() {
+    document.getElementById('optForm').reset();
+    aplicarUsuario_();
+    document.getElementById('fecha').valueAsDate = new Date();
+    document.getElementById('contenedorAcciones').innerHTML = '';
+    quitarFoto();
+    limpiarFirma();
+    resetCCV();
+    toggleSeccionNo();
+  }
+
+  function cerrarModalYReset() {
+    document.getElementById('modalOverlay').classList.add('hidden');
+    resetearTodo();
+  }
+</script>
+
+</body>
+</html>
