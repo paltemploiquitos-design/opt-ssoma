@@ -787,7 +787,7 @@
 
 <script>
   // Conexión con el servidor de Apps Script SIN cookies de Google: funciona aunque el celular tenga varias cuentas abiertas.
-  var API_URL = 'https://script.google.com/macros/s/AKfycbxhI6hBjo-gsMC5PYKrVbNof7r21-JEaNKAZWSEdyH3LQaaV6MfkgbKFC43AL9xx6W-/exec';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbySsUUfUzR4kf6XtbL93YoisiGcUrW0vFeUF0VDfud_wfzamSp-7W5HRWKA7-XKsvSj/exec';
   (function () {
     var G0 = window.google && google.script;
     var mk = function (ok, ko) {
@@ -883,6 +883,8 @@
 
   function renderCCV() {
     const cont = document.getElementById('contenedorCCV');
+    // Devolver el aviso a su sitio antes de redibujar (si estaba dentro de una barrera se perdería)
+    cont.after(document.getElementById('alertaDetener'));
     cont.innerHTML = riesgosSel.map(rid => {
       const r = catalogoCCV.find(x => x.id === rid);
       if (!r) return '';
@@ -928,6 +930,7 @@
     if (!el) return;
     const st = estadoCCV[rid][bid];
     const b = buscarBarrera(rid, bid);
+    el.classList.toggle('falla-critica', !!(st && st.estado === 'No cumple' && b && b.critica));
     el.querySelectorAll('.estado-btns button').forEach(btn => {
       btn.className = '';
       if (st && btn.dataset.e === st.estado) btn.className = st.estado === 'Cumple' ? 'on-cumple' : st.estado === 'No cumple' ? 'on-nocumple' : 'on-na';
@@ -1000,6 +1003,11 @@
       ? `Respondidas ${s.resp} de ${s.total} barreras · Cumple ${s.ok} · No cumple ${s.nok}` : '';
     const alerta = document.getElementById('alertaDetener');
     alerta.classList.toggle('hidden', !s.fallasCriticas.length);
+    // Ubicar el aviso justo debajo de la (última) barrera crítica que no cumple
+    const fallasEls = document.querySelectorAll('#contenedorCCV .barrera.falla-critica');
+    const ancla = fallasEls[fallasEls.length - 1];
+    if (ancla) { if (ancla.nextElementSibling !== alerta) ancla.after(alerta); }
+    else { const cont = document.getElementById('contenedorCCV'); if (cont.nextElementSibling !== alerta) cont.after(alerta); }
     document.getElementById('listaFallasCriticas').innerHTML = s.fallasCriticas.map(f => '<li>' + esc(f) + '</li>').join('');
     document.getElementById('grupoReinicio').classList.toggle('hidden', document.getElementById('estadoRestitucion').value !== 'Restituido en sitio');
     // Si alguna barrera no cumple, la práctica no cumple el estándar
@@ -1062,6 +1070,7 @@
     estadoCCV = {}; riesgosSel = [];
     document.querySelectorAll('#listaRiesgos input[type=checkbox]').forEach(cb => { cb.checked = false; });
     document.querySelectorAll('.riesgo-chip').forEach(c => c.classList.remove('sel'));
+    document.getElementById('contenedorCCV').after(document.getElementById('alertaDetener'));
     document.getElementById('contenedorCCV').innerHTML = '';
     document.getElementById('bloqueCCV').classList.add('hidden');
     actualizarCCV();
