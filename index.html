@@ -559,6 +559,31 @@
     <div id="bloqueCCV" class="hidden">
       <label>Seleccione el o los riesgos críticos presentes en la tarea: *</label>
       <div id="listaRiesgos" class="riesgo-chips"><span style="color:var(--muted); font-size:0.85rem;">Cargando catálogo de riesgos críticos…</span></div>
+      <div id="bloqueNueva" class="ccv-card hidden" style="border:2px dashed #b45309; padding:14px; margin:10px 0;">
+        <div style="font-weight:700; color:#92400e; margin-bottom:4px;">Actividad de riesgo no identificada</div>
+        <p class="mu" style="margin:0 0 10px;">Registre la actividad para que SSOMA la mapee y evalúe (IPERC y barreras). Llegará como "Por evaluar".</p>
+        <div class="form-group"><label for="nvActividad">Actividad o tarea observada: *</label>
+          <input type="text" id="nvActividad" placeholder="Ej. Izaje de tuberías con tecle manual"></div>
+        <div class="form-group"><label for="nvPeligro">Peligro / riesgo identificado: *</label>
+          <input type="text" id="nvPeligro" placeholder="Ej. Caída de carga suspendida"></div>
+        <div class="form-group"><label for="nvEvento">¿Qué podría salir mal? (evento posible): *</label>
+          <textarea id="nvEvento" rows="2" placeholder="Ej. La carga se suelta y golpea al personal debajo"></textarea></div>
+        <div class="form-group"><label for="nvControles">Controles existentes observados en campo: *</label>
+          <textarea id="nvControles" rows="2" placeholder="Ej. Área delimitada, eslinga inspeccionada"></textarea></div>
+        <div class="form-group"><label>¿Los controles observados son suficientes? *</label>
+          <div class="choice-row" style="max-width:420px;">
+            <label class="choice-pill"><input type="radio" name="nvSuficiente" value="Sí"> Sí</label>
+            <label class="choice-pill"><input type="radio" name="nvSuficiente" value="No"> No</label>
+            <label class="choice-pill"><input type="radio" name="nvSuficiente" value="No sé"> No sé</label>
+          </div></div>
+        <div class="form-group"><label for="nvPropuesta">Controles que propone:</label>
+          <textarea id="nvPropuesta" rows="2" placeholder="Ej. Usar tecle certificado y vigía"></textarea></div>
+        <div class="media-actions">
+          <label class="btn-file">📷 Foto<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="fotoNueva(event)"></label>
+          <label class="btn-file">Galería<input type="file" accept="image/*" style="display:none;" onchange="fotoNueva(event)"></label>
+        </div>
+        <div id="nvFotoPrev"></div>
+      </div>
       <div id="ccvResumen" class="ccv-resumen"></div>
       <div id="contenedorCCV"></div>
 
@@ -859,7 +884,11 @@
           <label class="riesgo-chip" id="chip_${r.id}">
             <input type="checkbox" value="${r.id}" onchange="toggleRiesgo(this)">
             <span>${esc(r.nombre)}<br><small style="font-weight:400; color:var(--muted);">${esc(r.evento)}</small></span>
-          </label>`).join('');
+          </label>`).join('') + `
+          <label class="riesgo-chip" id="chip_NUEVA" style="border-style:dashed; border-color:#b45309;">
+            <input type="checkbox" value="NUEVA" onchange="toggleNueva(this)">
+            <span>Actividad de riesgo no identificada<br><small style="font-weight:400; color:var(--muted);">No está en la lista: regístrela para mapearla y evaluarla</small></span>
+          </label>`;
       })
       .withFailureHandler(function(err) {
         document.getElementById('listaRiesgos').innerHTML = '<span style="color:#991b1b;">Error al cargar el catálogo: ' + esc(String(err)) + '</span>';
@@ -873,6 +902,30 @@
     const v = document.querySelector('input[name="tieneCCV"]:checked');
     document.getElementById('bloqueCCV').classList.toggle('hidden', !(v && v.value === 'Si'));
     actualizarCCV();
+  }
+
+  let nuevaSel = false, nuevaFoto = '';
+  function toggleNueva(cb) {
+    nuevaSel = cb.checked;
+    document.getElementById('chip_NUEVA').classList.toggle('sel', cb.checked);
+    document.getElementById('bloqueNueva').classList.toggle('hidden', !cb.checked);
+  }
+  function pintarFotoNueva() {
+    document.getElementById('nvFotoPrev').innerHTML = nuevaFoto
+      ? '<img src="' + nuevaFoto + '" style="max-height:140px; margin-top:6px;"><br><button type="button" class="btn-link" onclick="nuevaFoto=\'\';pintarFotoNueva()">Quitar foto</button>' : '';
+  }
+  function fotoNueva(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    comprimirImagen(file, 800, 0.65, function(uri) { nuevaFoto = uri; pintarFotoNueva(); });
+  }
+  function validarNueva() {
+    if (!nuevaSel) return '';
+    const ir = (id) => { const el = document.getElementById(id); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus && el.focus(); };
+    const req = [['nvActividad', 'la actividad o tarea observada'], ['nvPeligro', 'el peligro / riesgo identificado'], ['nvEvento', 'qué podría salir mal'], ['nvControles', 'los controles existentes observados']];
+    for (const [id, txt] of req) if (!document.getElementById(id).value.trim()) { ir(id); return 'Actividad de riesgo no identificada: indique ' + txt + '.'; }
+    if (!document.querySelector('input[name="nvSuficiente"]:checked')) { ir('bloqueNueva'); return 'Actividad de riesgo no identificada: indique si los controles son suficientes.'; }
+    return '';
   }
 
   function toggleRiesgo(cb) {
@@ -1027,7 +1080,9 @@
     const v = document.querySelector('input[name="tieneCCV"]:checked');
     if (!v) return 'Indique si la tarea involucra algún riesgo crítico (ítem 2).';
     if (v.value !== 'Si') return '';
-    if (!riesgosSel.length) return 'Seleccione al menos un riesgo crítico.';
+    if (!riesgosSel.length && !nuevaSel) return 'Seleccione al menos un riesgo crítico o «Actividad de riesgo no identificada».';
+    const errNueva = validarNueva();
+    if (errNueva) return errNueva;
     for (const rid of riesgosSel) {
       const r = catalogoCCV.find(x => x.id === rid);
       let na = 0;
@@ -1064,12 +1119,25 @@
       accionInmediata: document.getElementById('accionInmediata').value.trim(),
       estadoRestitucion: document.getElementById('estadoRestitucion').value,
       reinicioPor: document.getElementById('reinicioPor').value.trim(),
-      dialogo: dlg ? dlg.value : ''
+      dialogo: dlg ? dlg.value : '',
+      nuevaActividad: nuevaSel ? {
+        actividad: document.getElementById('nvActividad').value.trim(),
+        peligro: document.getElementById('nvPeligro').value.trim(),
+        evento: document.getElementById('nvEvento').value.trim(),
+        controles: document.getElementById('nvControles').value.trim(),
+        suficientes: (document.querySelector('input[name="nvSuficiente"]:checked') || {}).value || '',
+        propuesta: document.getElementById('nvPropuesta').value.trim(),
+        foto: nuevaFoto
+      } : null
     };
   }
 
   function resetCCV() {
     estadoCCV = {}; riesgosSel = [];
+    nuevaSel = false; nuevaFoto = ''; pintarFotoNueva();
+    ['nvActividad', 'nvPeligro', 'nvEvento', 'nvControles', 'nvPropuesta'].forEach(id => { document.getElementById(id).value = ''; });
+    document.querySelectorAll('input[name="nvSuficiente"]').forEach(r => { r.checked = false; });
+    document.getElementById('bloqueNueva').classList.add('hidden');
     document.querySelectorAll('#listaRiesgos input[type=checkbox]').forEach(cb => { cb.checked = false; });
     document.querySelectorAll('.riesgo-chip').forEach(c => c.classList.remove('sel'));
     document.getElementById('contenedorCCV').after(document.getElementById('alertaDetener'));
