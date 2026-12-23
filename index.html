@@ -780,7 +780,7 @@
   <h2 style="margin-top:0">Seguimiento de hallazgos de la OPT</h2>
   <p class="mu" style="margin-top:0">Flujo: <b>1)</b> Levantamiento: lo registra el responsable del área o el SSOMA de su empresa → <b>2)</b> Verificación de eficacia de quien hizo la OPT → <b>3)</b> Validación final del SSOMA Cosapi → Cerrada.</p>
   <div id="segLogin" class="card"><p style="margin:0 0 4px"><b>Ingrese con su DNI</b></p><p class="mu" style="margin-top:0">SSOMA Cosapi: todas las empresas. SSOMA de subcontratista: todo lo de su empresa. Demás personal: las OPT que realizó.</p><div class="bar"><input type="text" id="segDni" inputmode="numeric" maxlength="12" placeholder="Su DNI" autocomplete="off" style="max-width:180px"><button class="btn" type="button" data-sa="dni">Ingresar</button></div></div>
-  <div id="segUser" class="bar hidden"><span class="mu" id="segWho"></span><button type="button" class="btn sec sm" data-sa="upd">Actualizar</button><button type="button" class="btn sec sm" data-sa="out">Salir</button></div>
+  <div id="segUser" class="bar hidden"><span class="mu" id="segWho"></span><button type="button" class="btn sec sm" data-sa="upd">Actualizar</button><button type="button" class="btn sec sm" data-sa="pin" id="segPin" style="display:none">Mi PIN</button><button type="button" class="btn sec sm" data-sa="out">Salir</button></div>
   <p class="mu" id="segMsg" role="status"></p>
   <div class="bar" id="chips"></div>
   <div id="segList"></div>
@@ -1226,6 +1226,29 @@
   function segLoginUI() {
     $('segLogin').classList.remove('hidden'); $('segUser').classList.add('hidden'); $('chips').innerHTML = ''; $('segList').innerHTML = '';
   }
+/* PIN personal del SSOMA Cosapi: ventana para ingresarlo, crearlo o cambiarlo */
+function pinPedir(auth,ok){
+ var I=' type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;padding:10px;font-size:18px;border:1px solid #c9ccd4;border-radius:8px;background:#fff;color:#222">',
+ B=' type="button" style="border:0;border-radius:8px;padding:11px 18px;font-weight:700;font-size:15px;cursor:pointer;margin:0 8px 8px 0;',P='background:#0B5CAD;color:#fff"',S='background:#e8eaee;color:#222"',L='<div style="font-size:14px;font-weight:600">';
+ var w=document.createElement("div");w.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);overflow:auto;padding:24px 16px";
+ w.innerHTML='<div role="dialog" aria-modal="true" style="background:#fff;color:#222;max-width:380px;margin:0 auto;border-radius:10px;padding:18px"><div data-p="t" style="font-size:18px;font-weight:700;margin-bottom:8px">PIN personal</div><div data-p="a">'+L+'Ingrese su PIN de 6 dígitos para validar</div><input data-p="pin"'+I+'<button data-p="ok"'+B+P+'>Confirmar</button><button data-p="x"'+B+S+'>Cancelar</button><div><a href="#" data-p="olv">Cambiar PIN u olvidé mi PIN</a></div></div>'+
+ '<div data-p="b" hidden><div data-p="bt" style="font-size:14px;margin-bottom:10px"></div><button data-p="cod"'+B+P+'>Enviar código</button><button data-p="x"'+B+S+'>Cancelar</button></div>'+
+ '<div data-p="c" hidden>'+L+'Código recibido por correo</div><input data-p="c1"'+I.replace('type="password"','type="text"')+L+'PIN nuevo (6 dígitos)</div><input data-p="p1"'+I+L+'Repita el PIN nuevo</div><input data-p="p2"'+I+'<button data-p="sv"'+B+P+'>Guardar PIN y continuar</button><button data-p="x"'+B+S+'>Cancelar</button></div><div data-p="m" role="status" style="font-size:14px;margin-top:8px;color:#8a1c1c"></div></div>';
+ var q=function(k){return w.querySelector('[data-p="'+k+'"]')},msj=function(t){q("m").textContent=t||""},ver=function(k){["a","b","c"].forEach(function(z){q(z).hidden=z!==k});msj("")},mail="",fin=function(){w.remove()};
+ var err=function(b){return function(e){if(b)b.disabled=false;msj(String((e&&e.message)||e))}};
+ var nuevo=function(t){q("t").textContent=t;ver("b");q("bt").textContent="Le enviaremos un código de un solo uso a "+(mail||"su correo de Cosapi")+" para confirmar que es usted. El mismo PIN sirve para Inspecciones, OPT y RACS."};
+ [].forEach.call(w.querySelectorAll('[data-p="x"]'),function(b){b.onclick=fin});
+ q("ok").onclick=function(){var p=q("pin").value.trim();if(!/^\d{6}$/.test(p)){msj("Escriba los 6 dígitos de su PIN.");return}fin();ok(p)};
+ q("pin").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();q("ok").click()}};
+ q("olv").onclick=function(e){e.preventDefault();nuevo("Cambiar PIN")};
+ q("cod").onclick=function(){var b=this;b.disabled=true;msj("Enviando código…");google.script.run.withSuccessHandler(function(){ver("c");msj("Código enviado a "+mail+". Vence en 10 minutos.");q("c1").focus()}).withFailureHandler(err(b)).pinCodigo(auth)};
+ q("sv").onclick=function(){var b=this,p=q("p1").value.trim();if(!/^\d{6}$/.test(p)){msj("El PIN debe tener 6 dígitos.");return}if(p!==q("p2").value.trim()){msj("Los dos PIN no coinciden.");return}
+  b.disabled=true;msj("Guardando PIN…");google.script.run.withSuccessHandler(function(){fin();ok(p)}).withFailureHandler(err(b)).pinCrear(auth,q("c1").value.trim(),p)};
+ document.body.appendChild(w);q("a").hidden=true;msj("Cargando…");
+ google.script.run.withSuccessHandler(function(r){mail=r.correo;if(r.tiene){ver("a");q("pin").focus()}else nuevo("Cree su PIN personal")}).withFailureHandler(err()).pinEstado(auth);
+}
+  let PINT = '';
+  function pinHace(t, ac) { const o = SEG.filter(function (x) { return x.Ticket === t; })[0]; return !!o && (o.roles || []).indexOf('cosapi') >= 0 && (ac === 'coz' || ac === 'val'); }
   function segDni() {
     const d = $('segDni').value.replace(/\D/g, ''); if (d.length < 8) { $('segMsg').textContent = 'Escriba su DNI completo.'; return; }
     $('segMsg').textContent = 'Verificando…';
@@ -1238,7 +1261,7 @@
     $('segMsg').textContent = 'Cargando…';
     google.script.run.withSuccessHandler(function (r) {
       SEG = r.obs; SMAIL = r.mail; if (SF === 'pend' && !SEG.some(segAcc)) SF = 'todas'; $('segLogin').classList.add('hidden'); $('segUser').classList.remove('hidden');
-      $('segWho').textContent = 'Ingresó como ' + r.mail + (r.cosapi ? ' (SSOMA Cosapi)' : '');
+      $('segPin').style.display = / · SSOMA Cosapi/.test(r.mail) ? '' : 'none'; $('segWho').textContent = 'Ingresó como ' + r.mail + (r.cosapi ? ' (SSOMA Cosapi)' : '');
       $('segMsg').textContent = SEG.length ? '' : 'No tiene hallazgos asignados.'; segDraw();
     }).withFailureHandler(function (e) { segSet('', ''); segLoginUI(); $('segMsg').textContent = e.message; }).misHallazgos(STK);
   }
@@ -1279,12 +1302,15 @@
     if (d.f) { SF = d.f; segDraw(); }
     else if (d.sa === 'dni') segDni();
     else if (d.sa === 'upd') segLoad();
+    else if (d.sa === 'pin') pinPedir(STK, function () { $('segMsg').textContent = 'Su PIN se pedirá al validar o cerrar.'; });
     else if (d.sa === 'out') { segSet('', ''); SEG = []; segLoginUI(); $('segMsg').textContent = ''; }
     else if (d.t) { $('ed_' + d.t).classList.toggle('hidden'); }
     else if (d.sv) {
+      if (!PINT && pinHace(d.sv, d.ac)) { pinPedir(STK, function (p) { PINT = p; b.click(); PINT = ''; }); return; }
+      const pn = PINT;
       b.disabled = true; $('segMsg').textContent = 'Preparando evidencias…';
       juntar($('ed_' + d.sv)).then(function (u) {
-        $('segMsg').textContent = 'Guardando…';
+        u.pin = pn; $('segMsg').textContent = 'Guardando…';
         google.script.run.withSuccessHandler(function (r) { $('segMsg').textContent = 'Registrado. Estado: ' + r.estado + '. Se avisó por correo al siguiente responsable.'; segLoad(); })
           .withFailureHandler(function (er) { b.disabled = false; $('segMsg').textContent = er.message; }).registrarSeguimiento(STK, d.sv, d.ac, u);
       }).catch(function (er) { b.disabled = false; $('segMsg').textContent = er.message; });
